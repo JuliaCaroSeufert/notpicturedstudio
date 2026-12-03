@@ -29,7 +29,8 @@ Antworten der Auftraggeberin auf die Prozessfragen. Ergänzt den Originalbrief i
 
 - v1: Produkte, die neben dem Kind stehen oder liegen. Gehaltene Produkte in v2, getragene Kleidung später.
 - Produktbilder liegen nur als Freisteller aus mehreren Winkeln vor, im Zweifel in Handyqualität. Keine 3D-Daten. Handyqualität muss funktionieren; der Kunde wird über die Grenzen informiert.
-- Ein Produktfoto darf als Ganzes angeglichen werden (Helligkeit, Farbstich), wenn das im Dossier steht. Das Produkt selbst muss gleich bleiben: keine andere Farbe, keine andere Form.
+- **Produkttreue (Entscheidung vom 3.12.2026, ersetzt die frühere Regel „Pixel für Pixel"):** Das Produkt muss für Kundinnen und Kunden mit bloßem Auge dasselbe Produkt in einer anderen Umgebung sein. Es muss nicht pixelgleich sein. Verändern darf sich nur, was die neue Szene zwingend mit sich bringt: Licht, Schatten, Spiegelungen, Blickwinkel, Größe im Bild, Verdeckung. Alles andere bleibt: Form, Proportionen, Farben, Materialien, Muster, Aufdrucke, Teile und Zubehör. Keine neuen Merkmale, keine fehlenden, keine „Verschönerung". Im Zweifel wird das Bild aussortiert, nicht durchgelassen.
+- Frühere Regel, gilt weiter für den Fall, dass das Foto eingeklebt wird: Ein Produktfoto darf als Ganzes angeglichen werden (Helligkeit, Farbstich), wenn das im Dossier steht.
 - Markenidentität: Farbwelt, Bildstil, Logo-Regeln. Schriften und Textelemente kommen erst im Layout dazu, nicht ins Bild.
 - Windel-, Bade-, Schwimm- und Unterwäsche-Kontexte sind in v1 ausgeschlossen.
 
