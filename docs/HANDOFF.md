@@ -17,7 +17,15 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 - AWS ist ein US-Unternehmen; als offener Punkt für den Anwalt geführt (Abschnitt 5, Punkt 4).
 - **Eingerichtet am 3.12.2026:** Python 3.14.4, torch 2.14.1+cu130 (findet die L4 mit dem 595er-Treiber), diffusers 0.43.0, transformers 5.25.1. Die vier Erkennungsmodelle bestehen die Prüfsummen, alle 186 Tests laufen durch. `gpu_smoke.py`: Download plus Laden plus erstes Bild 148 s, jedes weitere Bild rund 4 s (H200: 0,5 s); gleicher Seed gibt dasselbe Bild.
 
-## 0. Stand am Ende der Sitzung vom 26.11.2026 (zuerst lesen)
+## 0b. Sitzung vom 3.12.2026 (zuerst lesen)
+
+- Korrektur: `Flux2KleinInpaintPipeline.from_pipe` wandelte ohne `dtype` die geteilten Gewichte in float32 um (OOM auf der L4; auf der H200 liefen die Inpainting-Bilder vom 26.11. daher in float32, obwohl das Manifest bfloat16 sagte). Jetzt mit `dtype=torch.bfloat16`. Ein Shooting mit 6 Varianten dauert rund 1 Minute.
+- Urteil der Auftraggeberin zum alten Puppenhaus: wirkt aufgeklebt, Haus sieht billig aus, keine Interaktion mit der Umgebung. Neues Testprodukt: Sadies Puppenhaus (Smyths), siehe `examples/test-sadie/README.md`. Entscheidung von mir (sie hat „mach die Verbesserungen" gesagt): Kind berührt das Produkt nicht (keine Überdeckung); die Variante „Hand darf kleinen Teil verdecken" ist noch nicht entschieden.
+- Ergebnis: Licht und Perspektive aus dem Produktfoto in die Szenenbeschreibung übernehmen hilft deutlich. Neues Problem: Das Modell malt in 9 von 10 Bildern ein zweites Haus hinter das echte; Beschreibung und `image_reference` helfen nicht. **Fester Wandstreifen** hilft (6 von 6 ohne zweites Haus): erst leerer Raum per Text-zu-Bild, davon ein Streifen von 48 px um die oberen 65 % des Produkts fest, Rest wie bisher malen (`scripts/experiment_halo.py`). Kosten: ein zweiter Modelllauf pro Bild.
+- Galerie für die Auftraggeberin: https://claude.ai/artifact/SwERm4H6e2gktCgcepxCt8. Wartet auf ihr Urteil, bevor der Wandstreifen in die Pipeline eingebaut wird (dann mit Tests, Manifest-Eintrag und Platte als eigenem Seed).
+- Noch offen: Kamera wirkt weiter leicht von oben; Raum oft groß und leer; Motiv B (Teddy) schaut nach oben statt ins Haus; Angleichung von Helligkeit und Farbstich ist weiter nicht gebaut.
+
+## 0. Stand am Ende der Sitzung vom 26.11.2026
 
 - Erledigt: Punkt 1 (Umgebung), Punkt 2 (erster FLUX-Lauf, deterministisch gemacht), aus Punkt 5 vorgezogen: Szene um das Produkt malen (Inpainting). Punkt 3 (Wasserzeichen) und 4 (Kalibrierung) sind noch offen; Reihenfolge jetzt: Rest von Punkt 5 bzw. Produktqualität, dann 3, dann 4.
 - Der GPU-Rechner wurde danach gelöscht. Neu einrichten nach `docs/GPU_EINRICHTUNG.md`, dann Umgebung wie in Punkt 1 beschrieben (torch zuerst aus dem cu130-Index).

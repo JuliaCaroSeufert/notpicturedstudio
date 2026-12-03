@@ -1,0 +1,40 @@
+{
+  "campaign_id": "test-sadie",
+  "shooting_id": "kinderzimmer-3",
+  "brand": {
+    "name": "Testmarke",
+    "colors": []
+  },
+  "product_name": "Sadies Puppenhaus aus Holz",
+  "product_category": "toys",
+  "product_description": "Exactly one free-standing white wooden dollhouse with three open floors of pastel pink and lilac rooms and a lilac grey gabled roof stands alone on the floor on the left, seen slightly from the front right, and casts a soft shadow on the floor to its right. Nothing stands behind or beside the dollhouse: above its roof and behind it there is only the plain empty cream wall",
+  "scene": "Photorealistic lifestyle photo of a cosy, bright children's room of normal size with a light oak herringbone parquet floor and cream panelled walls. Warm soft daylight falls in from a window on the left side. Low camera about 70 cm above the floor, looking straight ahead, so the floor is seen at a shallow angle. Natural soft shadows, no other toys, furniture or houses anywhere",
+  "persons": [
+    {
+      "age_years": 5,
+      "description": "a girl with long light brown hair in a long-sleeved pastel dress and white tights, fully clothed, very close to the dollhouse and absorbed in it"
+    }
+  ],
+  "width": 1024,
+  "height": 1024,
+  "base_seed": 312,
+  "variants_per_motif": 6,
+  "motifs": [
+    {
+      "motif_id": "zeigt-ins-haus",
+      "description": "The girl kneels on the floor within arm's reach of the right side of the dollhouse, her body turned towards it, pointing with one finger at the little blue sofa in the middle floor and looking into the rooms with a delighted smile. Her hand stays in the air and does not touch the dollhouse",
+      "placement": {
+        "x": 50,
+        "y": 400
+      }
+    },
+    {
+      "motif_id": "sitzt-davor",
+      "description": "The girl sits cross-legged on the floor within arm's reach of the right side of the dollhouse, turned to it, holding a small soft teddy bear in her lap and looking up into the rooms",
+      "placement": {
+        "x": 50,
+        "y": 400
+      }
+    }
+  ]
+}
