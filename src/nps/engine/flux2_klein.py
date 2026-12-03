@@ -227,8 +227,13 @@ class DiffusersBackend:
             if self._inpaint is None:
                 from diffusers import Flux2KleinInpaintPipeline
 
-                # Shares the loaded weights; nothing is loaded twice.
-                self._inpaint = Flux2KleinInpaintPipeline.from_pipe(self._pipe)
+                # Shares the loaded weights; nothing is loaded twice. The dtype
+                # must be given: without it diffusers (0.43) converts the shared
+                # weights in place to float32, which doubles the memory (OOM on
+                # a 24 GB L4) and contradicts the bfloat16 in the manifest.
+                self._inpaint = Flux2KleinInpaintPipeline.from_pipe(
+                    self._pipe, dtype=torch.bfloat16
+                )
             # strength 1.0: everything under the white mask is painted from
             # scratch; the canvas there only fixes the size.
             return self._inpaint(
