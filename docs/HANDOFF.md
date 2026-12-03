@@ -8,6 +8,14 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 
 **Branch:** `claude/hopeful-clarke-eyxge1`.
 
+## 0a. Neuer Rechner seit 3.12.2026: AWS (zuerst lesen)
+
+- Die Auftraggeberin ist von IONOS zu **AWS** gewechselt: EC2-Instanz `nps-gpu`, Typ **g6.2xlarge** in **eu-north-1 (Stockholm)**: eine **NVIDIA L4 mit 24 GB** (23 034 MiB nutzbar), 8 vCPUs, 32 GB RAM, Ubuntu, Benutzer `ubuntu` (Befehle mit `sudo`). Treiber 595.112.07 mit CUDA 13.2 war vorinstalliert; torch aus dem cu130- oder cu132-Index sollte beide laufen. g6e (L40S, 48 GB) und g6.xlarge waren bei der Einrichtung ausgebucht.
+- Zugang von außen regelt die AWS-Sicherheitsgruppe; prüfen, dass nur SSH (Port 22) offen ist. `ufw` ist hier nicht nötig.
+- Die Instanz wird zwischen den Sitzungen **gestoppt, nicht gelöscht**: Projektordner, `.venv` und Modelle bleiben erhalten. Die öffentliche IP ändert sich bei jedem Start.
+- Folgen der kleineren GPU: Bilderzeugung brauchte auf der H200 rund 17 GiB, passt also; die Bilder sind wegen anderer Hardware nicht bitgleich zu denen vom 26.11. Für das LoRA-Training wird es knapp (Text-Encoder-Ausgaben vorab berechnen, Gradient Checkpointing); reicht es nicht, der Auftraggeberin eine g6e-Instanz vorschlagen.
+- AWS ist ein US-Unternehmen; als offener Punkt für den Anwalt geführt (Abschnitt 5, Punkt 4).
+
 ## 0. Stand am Ende der Sitzung vom 26.11.2026 (zuerst lesen)
 
 - Erledigt: Punkt 1 (Umgebung), Punkt 2 (erster FLUX-Lauf, deterministisch gemacht), aus Punkt 5 vorgezogen: Szene um das Produkt malen (Inpainting). Punkt 3 (Wasserzeichen) und 4 (Kalibrierung) sind noch offen; Reihenfolge jetzt: Rest von Punkt 5 bzw. Produktqualität, dann 3, dann 4.
@@ -60,7 +68,7 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 5. **Vorgezogen (26.11.2026), teilweise erledigt: Szene um das Produkt.** Ein erstes Test-Shooting mit Kind (Kampagne `test-puppenhaus`, Shooting `wohnzimmer-1`) sah aus wie aufgeklebt; die Auftraggeberin hat nichts freigegeben, die sechs Varianten stehen noch auf „in Prüfung" (sie wurde gefragt, ob sie als abgelehnt eingetragen werden sollen). Verglichen wurden drei Wege: Montage nachträglich überarbeiten, nur Rand und Schatten einpassen, und die ganze Szene um das feststehende Produkt malen lassen. Der dritte ist klar am besten und jetzt eingebaut: Ist die Engine `INPAINT`-fähig, baut die Pipeline eine Leinwand mit dem Produkt am Zielort und eine Maske (Produktkern bleibt, 2 px Rand und alles andere wird gemalt), FLUX malt mit `Flux2KleinInpaintPipeline` (strength 1.0) Raum, Kind, Licht und Schatten darum, danach werden die echten Produktpixel wieder eingesetzt (geprüft: 0 abweichende Kernpixel). Neues optionales Briefing-Feld `product_description` (läuft durch den Wortfilter). Speicher unverändert rund 17 GiB, rund 0,5 s pro Bild. **Bekannte Schwäche:** In etwa 2 von 6 Varianten malt das Modell über dem Produkt ein zusätzliches Dach oder Stockwerk weiter; die menschliche Prüfung fängt das ab, eine automatische Prüfung fehlt. Marqo lag bei diesen Bildern bis 0,14 (Schwelle 0,3). Offen in Punkt 5: Referenzbilder (`image=`) und LoRA-Laden.
    Ursprünglicher Punkt: **Referenzbilder und LoRA im FLUX-Adapter** (diffusers 0.42.1 hat `Flux2KleinPipeline` mit `image=`-Referenzen, `Flux2KleinInpaintPipeline` und LoRA-Laden). Danach die Capabilities des Adapters erweitern; das Register lehnt diese Schritte mit FLUX bisher ab.
 6. **Echter LoRA-Trainer** hinter der `Trainer`-Schnittstelle auf FLUX.2 [klein] Base 4B. Den Speicherbedarf messen und festhalten: Für den späteren Hetzner-Server ist wichtig, ob Training und Bilderzeugung mit 20 GB auskommen.
-7. Der Rechner wird nach jeder Arbeitssitzung gelöscht: vor dem Ende immer committen und pushen, und heruntergeladene Modelle sind beim nächsten Mal neu zu laden.
+7. Vor dem Ende jeder Sitzung immer committen und pushen und den Stand in Abschnitt 0 notieren. (Auf AWS wird die Instanz nur gestoppt; Modelle bleiben erhalten.)
 8. Erst danach und nur mit ihrem OK: erstes Marken-Kind mit dem echten Modell. **Vorher** muss die BFL-Frage angestoßen sein (Abschnitt 5, Punkt 1).
 9. Danach Schritt 6 der Architektur (Ähnlichkeitsprüfung mit DINOv2, Markenfarben-Check), dann Review-Oberfläche, Dossier als PDF, Regressionssuite, Betrieb.
 
@@ -69,7 +77,7 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 1. **BFL-Klärung** (vor dem ersten echten Kind): Gelten für selbst betriebenes klein 4B nur Apache 2.0 und die Usage Policy? Erfasst das Upload-Verbot unter 18 auch vollsynthetische Kinder? Sie wollte die E-Mail noch nicht; bei Punkt 8 erneut anbieten.
 2. **Thorn** (vor dem ersten Kundenbild): Anfrage beim Vertrieb für die selbst betriebene Variante. Angebot aus externem Review, nicht geprüft.
 3. **C2PA:** anerkanntes Zertifikat und Zeitstempel-Dienst vor der ersten Auslieferung.
-4. **Anwalt:** Hände in Referenzfotos (Kinderhand = Foto eines echten Kindes), § 184b StGB und Risikostufen, Anbieter- oder Betreiberrolle nach EU AI Act, Umgang mit blockierten Bildern (löschen oder aufbewahren).
+4. **Anwalt:** Hosting bei AWS (US-Unternehmen, Rechenzentrum in Schweden) vor dem ersten Kundenprojekt bewerten; Hände in Referenzfotos (Kinderhand = Foto eines echten Kindes), § 184b StGB und Risikostufen, Anbieter- oder Betreiberrolle nach EU AI Act, Umgang mit blockierten Bildern (löschen oder aufbewahren).
 5. Bria als Alternative nur, falls Kunden Nachweise zur Datenherkunft verlangen.
 
 ## 6. Bekannte Schwächen

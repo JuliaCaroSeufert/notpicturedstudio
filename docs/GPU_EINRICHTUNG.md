@@ -1,4 +1,14 @@
-# GPU einrichten (IONOS Cloud, Frankfurt)
+# GPU einrichten
+
+**Stand 3.12.2026: Die Arbeit läuft auf AWS** (EC2 g6.2xlarge, Region Stockholm, Benutzer `ubuntu`, Schlüsseldatei `nps-key.pem`). Die IONOS-Anleitung unten bleibt als Referenz.
+
+## AWS im Alltag
+
+- **Beginnen:** In der AWS-Konsole oben rechts Region „Stockholm" wählen → EC2 → Instances → `nps-gpu` anhaken → „Instance-Status" → „Instance starten". Warten, bis „2/2 Prüfungen bestanden" dasteht. Die **öffentliche IPv4-Adresse ändert sich bei jedem Start**; sie steht in der Instanzliste.
+- **Verbinden:** `ssh -i "$env:USERPROFILE\Downloads\nps-key.pem" ubuntu@DEINE-IP-ADRESSE` (Pfad anpassen, falls die Datei woanders liegt). Dann `tmux new -s nps`, `cd ~/notpicturedstudio && git pull`, `claude remote-control`.
+- **Beenden:** In der Session committen und pushen lassen; dann in der Konsole „Instance-Status" → „Instance stoppen". Gestoppt kostet nur noch der Speicher (einige Euro im Monat), nicht die GPU. **Nicht „Instance beenden" (Terminate) wählen**, das löscht die Instanz samt Daten.
+
+# Referenz: IONOS Cloud, Frankfurt
 
 Ziel: ein gemieteter GPU-Rechner in Deutschland, auf dem Claude Code direkt läuft. Du arbeitest danach wie gewohnt im Chat weiter, nur dass die Session auf diesem Rechner sitzt und das echte Bildmodell starten kann. Die bisherige Cloud-Session kann fremde Rechner nicht erreichen, deshalb dieser Weg.
 
