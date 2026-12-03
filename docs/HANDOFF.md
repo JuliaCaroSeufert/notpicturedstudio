@@ -15,6 +15,7 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 - Die Instanz wird zwischen den Sitzungen **gestoppt, nicht gelöscht**: Projektordner, `.venv` und Modelle bleiben erhalten. Die öffentliche IP ändert sich bei jedem Start.
 - Folgen der kleineren GPU: Bilderzeugung brauchte auf der H200 rund 17 GiB, passt also; die Bilder sind wegen anderer Hardware nicht bitgleich zu denen vom 26.11. Für das LoRA-Training wird es knapp (Text-Encoder-Ausgaben vorab berechnen, Gradient Checkpointing); reicht es nicht, der Auftraggeberin eine g6e-Instanz vorschlagen.
 - AWS ist ein US-Unternehmen; als offener Punkt für den Anwalt geführt (Abschnitt 5, Punkt 4).
+- **Eingerichtet am 3.12.2026:** Python 3.14.4, torch 2.14.1+cu130 (findet die L4 mit dem 595er-Treiber), diffusers 0.43.0, transformers 5.25.1. Die vier Erkennungsmodelle bestehen die Prüfsummen, alle 186 Tests laufen durch. `gpu_smoke.py`: Download plus Laden plus erstes Bild 148 s, jedes weitere Bild rund 4 s (H200: 0,5 s); gleicher Seed gibt dasselbe Bild.
 
 ## 0. Stand am Ende der Sitzung vom 26.11.2026 (zuerst lesen)
 
