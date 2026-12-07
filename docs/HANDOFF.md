@@ -8,6 +8,13 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 
 **Branch:** `claude/hopeful-clarke-eyxge1`.
 
+## 0b. Umzug nach Irland am 7.12.2026 (zuerst lesen, ersetzt die Rechnerangaben in 0a)
+
+- In Stockholm gab es tagelang keine freie GPU („Insufficient capacity" auch für g6.4xlarge, g6e). Neue Instanz `nps-gpu` in **eu-west-1 (Irland)**, Typ **g5.2xlarge**: eine **NVIDIA A10G mit 24 GB**, 8 vCPUs, 32 GB RAM, Image „Deep Learning Base OSS Nvidia Driver GPU AMI (Ubuntu 24.04) 20260717" (Treiber vorinstalliert), Benutzer `ubuntu`, 200 GiB Speicher, Schlüssel `nps-key-irland`. GPU-Kontingent in Irland: 8 vCPUs (also genau eine solche Instanz).
+- Die Instanz wurde frisch aufgesetzt: Projekt, `.venv` und Modelle müssen neu eingerichtet werden (Punkt 1 in Abschnitt 4; torch-Index passend zum vorinstallierten Treiber wählen).
+- A10G (Ampere) statt L4 (Ada): gleicher Speicher, ältere Architektur. Bilder sind nicht bitgleich zu früheren Läufen; bf16 wird unterstützt.
+- Die alte Instanz in Stockholm liegt laut Konsolenangaben in einem **anderen AWS-Konto** und muss dort separat gelöscht werden.
+
 ## 0a. Neuer Rechner seit 3.12.2026: AWS (zuerst lesen)
 
 - Die Auftraggeberin ist von IONOS zu **AWS** gewechselt: EC2-Instanz `nps-gpu`, Typ **g6.2xlarge** in **eu-north-1 (Stockholm)**: eine **NVIDIA L4 mit 24 GB** (23 034 MiB nutzbar), 8 vCPUs, 32 GB RAM, Ubuntu, Benutzer `ubuntu` (Befehle mit `sudo`). Treiber 595.112.07 mit CUDA 13.2 war vorinstalliert; torch aus dem cu130- oder cu132-Index sollte beide laufen. g6e (L40S, 48 GB) und g6.xlarge waren bei der Einrichtung ausgebucht.
