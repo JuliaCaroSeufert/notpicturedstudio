@@ -18,6 +18,16 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 - **Stolperstein:** Das AMI setzt in `/etc/profile.d/dlami.sh` `LD_LIBRARY_PATH` auf `/usr/local/cuda-13.2/lib` mit eigenem cuDNN 9.20. torch bringt cuDNN 9.24 mit; die Mischung bricht jede Faltung ab (`CUDNN_STATUS_SUBLIBRARY_LOADING_FAILED`). Abhilfe: `unset LD_LIBRARY_PATH` steht jetzt am Ende von `~/.bashrc`; in einer Session, die vorher gestartet wurde, Befehle mit `env -u LD_LIBRARY_PATH` aufrufen.
 - Qwen-Image-Edit-2511 (rund 48 GB in bf16) passt nicht auf die A10G und nicht in die 32 GB Arbeitsspeicher; der Vergleich aus dem nächsten Abschnitt braucht eine größere Instanz oder eine quantisierte Fassung (dann deren Lizenz und Herkunft gesondert prüfen).
 
+## 0c. Sitzung vom 7.12.2026: Babywippe, Zeichnen nach Vorlage
+
+- Entscheidung der Auftraggeberin: Option (a), also mit FLUX.2 klein 4B auf der A10G weiter; **wenn es nicht vorangeht, zügig eine größere Instanz testen**. g6e (L40S 48 GB) gibt es laut AWS nicht in Irland, aber in Frankfurt (eu-central-1); g6e.2xlarge hat 8 vCPUs und passt damit in ein Kontingent von 8, sofern dort beantragt.
+- Neues Testprodukt von ihr: eine Babywippe (Herstellerfotos, AVIF). Upload-Gate: 2 Fotos mit echten Babys abgelehnt und gelöscht, 1 Foto mit Erwachsenem steht auf „Mensch entscheidet", 2 angenommen. Details in `examples/test-wippe/README.md`.
+- **Konflikt mit v1:** Babywippe ist ein Säuglingsprodukt, v1 kennt nur Kinder von 2 bis 10 Jahren neben dem Produkt. Im Test sitzt daher ein Kuscheltier in der Wippe und ein älteres Kind daneben. Bei ihr nachgefragt.
+- Ergebnis Zeichnen nach Vorlage (24 Bilder, 6,2 s pro Bild auf der A10G): Wippe wirkt eingebettet, Licht und Schatten stimmen, Form und Farbe sehr treu. Fehler: **Markenetikett wird zu Buchstabensalat**, Gestell oft seitenverkehrt oder anders geformt.
+- Ganzes Original zurücksetzen (SIFT + Homographie) scheitert bei dieser Wippe völlig (0 von 24), auch mit Kontrastverstärkung: dunkler Stoff hat zu wenig wiedererkennbare Punkte.
+- Neu: `scripts/experiment_label.py` setzt nur das Etikett zurück (Gurt suchen, darin Etikett mit Maßstab und Drehung, Helligkeit angleichen, weicher Rand; unter Trefferwert 0,55 bleibt das Bild unverändert). Ergebnis sauber lesbar „BabyBjörn", aber nur bei 3 von 24 gefunden (große, frontale Wippe). Robuster wäre ein gelernter Merkmalsabgleich (etwa DINOv2, ohnehin für Schritt 6 geplant; Lizenz vorher prüfen).
+- Galerie: https://claude.ai/artifact/RCkpbjaqGBRarN1MXb1Ytr. Wartet auf ihr Urteil.
+
 ## 0a. Neuer Rechner seit 3.12.2026: AWS (zuerst lesen)
 
 - Die Auftraggeberin ist von IONOS zu **AWS** gewechselt: EC2-Instanz `nps-gpu`, Typ **g6.2xlarge** in **eu-north-1 (Stockholm)**: eine **NVIDIA L4 mit 24 GB** (23 034 MiB nutzbar), 8 vCPUs, 32 GB RAM, Ubuntu, Benutzer `ubuntu` (Befehle mit `sudo`). Treiber 595.112.07 mit CUDA 13.2 war vorinstalliert; torch aus dem cu130- oder cu132-Index sollte beide laufen. g6e (L40S, 48 GB) und g6.xlarge waren bei der Einrichtung ausgebucht.
