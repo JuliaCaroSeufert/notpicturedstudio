@@ -6,6 +6,7 @@
 
 - **Beginnen:** In der AWS-Konsole oben rechts Region „Irland" wählen (oder den Link oben nehmen) → EC2 → Instances → `nps-gpu` anhaken → „Instance-Status" → „Instance starten". Warten, bis „2/2 Prüfungen bestanden" dasteht. Die **öffentliche IPv4-Adresse ändert sich bei jedem Start**; sie steht in der Instanzliste.
 - **Verbinden:** `ssh -i "$env:USERPROFILE\Downloads\nps-key-irland.pem" ubuntu@DEINE-IP-ADRESSE` (Pfad anpassen, falls die Datei woanders liegt). Dann `tmux new -s nps`, `cd ~/notpicturedstudio && git pull`, `claude remote-control`.
+- **Hinweis Irland-Image:** Das Image setzt `LD_LIBRARY_PATH` auf ein eigenes cuDNN, das mit dem aus torch kollidiert. Deshalb steht `unset LD_LIBRARY_PATH` am Ende von `~/.bashrc` (eingetragen am 7.12.2026). Bei einer neuen Instanz wieder eintragen.
 - **Beenden:** In der Session committen und pushen lassen; dann in der Konsole „Instance-Status" → „Instance stoppen". Gestoppt kostet nur noch der Speicher (einige Euro im Monat), nicht die GPU. **Nicht „Instance beenden" (Terminate) wählen**, das löscht die Instanz samt Daten.
 
 # Referenz: IONOS Cloud, Frankfurt

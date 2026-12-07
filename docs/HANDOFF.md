@@ -14,6 +14,9 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 - Die Instanz wurde frisch aufgesetzt: Projekt, `.venv` und Modelle müssen neu eingerichtet werden (Punkt 1 in Abschnitt 4; torch-Index passend zum vorinstallierten Treiber wählen).
 - A10G (Ampere) statt L4 (Ada): gleicher Speicher, ältere Architektur. Bilder sind nicht bitgleich zu früheren Läufen; bf16 wird unterstützt.
 - Die alte Instanz in Stockholm liegt laut Konsolenangaben in einem **anderen AWS-Konto** und muss dort separat gelöscht werden.
+- **Eingerichtet am 7.12.2026:** Python 3.12.3 (System), Treiber 595.71.05 / CUDA 13.2, torch 2.14.1+cu130 aus dem cu130-Index, diffusers 0.43.0, transformers 5.26.0. Die vier Erkennungsmodelle bestehen die Prüfsummen, alle 186 Tests laufen durch. `gpu_smoke.py`: Download plus Laden plus erstes Bild 23,5 s, jedes weitere Bild 3,3 s (L4: 4 s); gleicher Seed gibt dasselbe Bild.
+- **Stolperstein:** Das AMI setzt in `/etc/profile.d/dlami.sh` `LD_LIBRARY_PATH` auf `/usr/local/cuda-13.2/lib` mit eigenem cuDNN 9.20. torch bringt cuDNN 9.24 mit; die Mischung bricht jede Faltung ab (`CUDNN_STATUS_SUBLIBRARY_LOADING_FAILED`). Abhilfe: `unset LD_LIBRARY_PATH` steht jetzt am Ende von `~/.bashrc`; in einer Session, die vorher gestartet wurde, Befehle mit `env -u LD_LIBRARY_PATH` aufrufen.
+- Qwen-Image-Edit-2511 (rund 48 GB in bf16) passt nicht auf die A10G und nicht in die 32 GB Arbeitsspeicher; der Vergleich aus dem nächsten Abschnitt braucht eine größere Instanz oder eine quantisierte Fassung (dann deren Lizenz und Herkunft gesondert prüfen).
 
 ## 0a. Neuer Rechner seit 3.12.2026: AWS (zuerst lesen)
 
