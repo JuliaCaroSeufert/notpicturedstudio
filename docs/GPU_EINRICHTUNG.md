@@ -9,6 +9,12 @@
 - **Hinweis Irland-Image:** Das Image setzt `LD_LIBRARY_PATH` auf ein eigenes cuDNN, das mit dem aus torch kollidiert. Deshalb steht `unset LD_LIBRARY_PATH` am Ende von `~/.bashrc` (eingetragen am 7.12.2026). Bei einer neuen Instanz wieder eintragen.
 - **Beenden:** In der Session committen und pushen lassen; dann in der Konsole „Instance-Status" → „Instance stoppen". Gestoppt kostet nur noch der Speicher (einige Euro im Monat), nicht die GPU. **Nicht „Instance beenden" (Terminate) wählen**, das löscht die Instanz samt Daten.
 
+## Geplant: Umzug nach Frankfurt (g6e, 48 GB)
+
+- Kontingent: https://eu-central-1.console.aws.amazon.com/servicequotas/home/services/ec2/quotas/L-DB2E81BA?region=eu-central-1 („Running On-Demand G and VT instances", auf 8 erhöhen)
+- Instanz starten: https://eu-central-1.console.aws.amazon.com/ec2/home?region=eu-central-1#LaunchInstances:
+- Instanzliste: https://eu-central-1.console.aws.amazon.com/ec2/home?region=eu-central-1#Instances:
+
 # Referenz: IONOS Cloud, Frankfurt
 
 Ziel: ein gemieteter GPU-Rechner in Deutschland, auf dem Claude Code direkt läuft. Du arbeitest danach wie gewohnt im Chat weiter, nur dass die Session auf diesem Rechner sitzt und das echte Bildmodell starten kann. Die bisherige Cloud-Session kann fremde Rechner nicht erreichen, deshalb dieser Weg.
