@@ -17,6 +17,7 @@ Antworten der Auftraggeberin auf die Prozessfragen. Ergänzt den Originalbrief i
 - Ein Briefing beschreibt ein Shooting mit mehreren Motiven **oder** ein einzelnes Bild. Einzelne Motive können beschrieben werden, müssen aber nicht.
 - Den Detailgrad der Szenenvorgabe wählt der Kunde frei.
 - Referenzbilder ohne Menschen sind erlaubt. Moodboards und Videos mit Menschen werden abgelehnt; Bilder, die nur das Produkt und keine Gesichter zeigen, sind in Ordnung. Fotos mit Händen, aber ohne Gesicht, sind erlaubt (Entscheidung vom 11.11.2026). Regel im Upload-Gate: Gesicht → abgelehnt; kleiner Personenbereich ohne Gesicht → angenommen; größerer Personenbereich ohne Gesicht → ein Mensch entscheidet. Offen für den Anwalt: Eine Kinderhand ist ein Foto eines echten Kindes; ob das mit der Regel „keine echten Kinderfotos" vereinbar ist, sollte er bestätigen.
+- Gesichter von KI-Personen sind erlaubt, aber nur mit Herkunftsnachweis (Entscheidung vom 7.12.2026, beide Stufen). Stufe 1: Bild stammt nachweisbar aus unserer Pipeline (Datei oder Pixel stehen in der Audit-Kette) und ein Mensch hat es freigegeben → angenommen; noch nicht freigegeben → ein Mensch entscheidet; gesperrt oder abgelehnt → abgelehnt. Stufe 2: Bild anderer KI-Anbieter mit C2PA-Signatur, die auf einer anerkannten Vertrauensliste steht und das Bild als rein KI-generiert ausweist → ein Mensch entscheidet, nie automatisch. Alles andere mit Gesicht bleibt abgelehnt; die bloße Erklärung „das ist KI" zählt nicht. Offen für den Anwalt.
 
 ## Personen im Bild
 

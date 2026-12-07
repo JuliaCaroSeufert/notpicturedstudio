@@ -7,6 +7,8 @@ Rules (decided 2026-11-11):
   nothing found                                -> accepted
   detector fails, file unreadable, video too long -> rejected
 Videos are checked frame by frame; the strictest result of any frame counts.
+A face rejection can be lifted only on proof of synthetic origin, see
+nps/intake/synthetic.py (decided 2026-12-07).
 """
 
 from __future__ import annotations

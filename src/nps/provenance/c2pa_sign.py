@@ -120,12 +120,30 @@ class C2paSigner:
         return destination.getvalue()
 
 
-def read_credentials(png: bytes) -> CredentialReport | None:
-    """Return the credentials of a PNG, or None if it carries none."""
+def trust_anchors_from_env() -> str | None:
+    """PEM bundle of recognised root certificates (e.g. the C2PA trust list).
+
+    Without it no signature can reach the state "Trusted".
+    """
+    path = os.environ.get("NPS_C2PA_TRUST_ANCHORS")
+    return Path(path).read_text() if path else None
+
+
+def read_credentials(
+    png: bytes, mime: str = _PNG, trust_anchors_pem: str | None = None
+) -> CredentialReport | None:
+    """Return the credentials of a file (PNG by default), or None if it carries none."""
     import c2pa
 
+    anchors = trust_anchors_pem if trust_anchors_pem is not None else trust_anchors_from_env()
     try:
-        reader = c2pa.Reader(_PNG, io.BytesIO(png))
+        if anchors:
+            settings = c2pa.Settings.from_dict(
+                {"verify": {"verify_trust": True}, "trust": {"trust_anchors": anchors}}
+            )
+            reader = c2pa.Reader(mime, io.BytesIO(png), context=c2pa.Context(settings))
+        else:
+            reader = c2pa.Reader(mime, io.BytesIO(png))
     except c2pa.C2paError.ManifestNotFound:
         return None
     except c2pa.C2paError as error:

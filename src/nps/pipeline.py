@@ -32,6 +32,7 @@ from nps.intake.upload import (
 from nps.product.composite import composite_product, product_canvas, verify_product_pixels
 from nps.provenance.seal import Sealer
 from nps.safety.gate import SafetyGate
+from nps.intake.synthetic import OwnImageIndex, review_face_rejection
 from nps.state import CampaignState, VersionState, read_campaign
 
 
@@ -162,6 +163,8 @@ class Pipeline:
         if known is not None:
             return sha256, UploadVerdict(UploadDecision(known.decision), tuple(known.reasons), known.details)
         verdict = self._upload_gate.check_file(path)
+        # A face is allowed only with proof that it is synthetic (intake/synthetic.py).
+        verdict = review_face_rejection(verdict, path, sha256, OwnImageIndex(self.log))
         self._record_upload(
             campaign_id,
             sha256=sha256,
