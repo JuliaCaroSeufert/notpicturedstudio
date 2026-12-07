@@ -29,6 +29,9 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 - Galerie: https://claude.ai/artifact/RCkpbjaqGBRarN1MXb1Ytr. 
 - **Urteil der Auftraggeberin: reicht alle nicht.** Teddy oft zerstört oder zerstückelt, Logo nicht leserlich, Wippe wirkt komisch, vor allem die Größe im Verhältnis zum Kind. Damit gilt ihre Vorgabe: zügig größere Instanz testen (g6e in Frankfurt, Qwen-Image-Edit-2511). Revision am 7.12. an der Quelle geprüft: weiter `6f3ccc0b…`, Apache 2.0, kein Gating.
 - **Neuer Wunsch:** Das Upload-Gate soll Fotos mit Gesichtern annehmen, wenn die Personen KI-generiert sind. Vorschlag an sie: nur Bilder aus der eigenen Pipeline (Pixel-Hash in der Audit-Kette und eigene C2PA-Signatur; `AllowListUploadGate` gibt es schon), fremde KI-Bilder nur mit gültiger C2PA-Angabe „KI-generiert" plus menschlicher Prüfung; KI-Erkenner und bloße Erklärung reichen nicht. Wartet auf ihre Entscheidung.
+- Sie will beide Stufen: gebaut in `src/nps/intake/synthetic.py`, angebunden in `Pipeline.register_upload`, 15 Tests. Stufe 2 greift erst, wenn `NPS_C2PA_TRUST_ANCHORS` auf die C2PA-Vertrauensliste (PEM) zeigt; bis dahin bleibt jedes fremde Bild mit Gesicht abgelehnt.
+- FLUX mit `prompts-v2.txt` (ohne Teddy, mit Größenangabe): Größe besser, aber in 3 von 8 Bildern mit Mädchen ein zweites Kind hinter der Wippe.
+- **Qwen-Image-Edit-2511 in 4 Bit (NF4, bitsandbytes) auf der A10G: unbrauchbar.** Laden 448 s (kalte Platte), 16,8 GiB, Spitze 20,4 GiB, 288 s pro Bild (40 Schritte, CFG 4), Bild völlig verrauscht. Abgebrochen. Nicht weiter verfolgt, weil auch ein repariertes Bild bei rund 5 min pro Bild zum Iterieren zu langsam wäre. Empfehlung: g6e.2xlarge oder g7e in Frankfurt mit Qwen in bf16 (`scripts/experiment_qwen.py` ohne Quantisierung).
 
 ## 0a. Neuer Rechner seit 3.12.2026: AWS (zuerst lesen)
 
