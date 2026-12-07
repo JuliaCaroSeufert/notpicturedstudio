@@ -26,7 +26,9 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 - Ergebnis Zeichnen nach Vorlage (24 Bilder, 6,2 s pro Bild auf der A10G): Wippe wirkt eingebettet, Licht und Schatten stimmen, Form und Farbe sehr treu. Fehler: **Markenetikett wird zu Buchstabensalat**, Gestell oft seitenverkehrt oder anders geformt.
 - Ganzes Original zurücksetzen (SIFT + Homographie) scheitert bei dieser Wippe völlig (0 von 24), auch mit Kontrastverstärkung: dunkler Stoff hat zu wenig wiedererkennbare Punkte.
 - Neu: `scripts/experiment_label.py` setzt nur das Etikett zurück (Gurt suchen, darin Etikett mit Maßstab und Drehung, Helligkeit angleichen, weicher Rand; unter Trefferwert 0,55 bleibt das Bild unverändert). Ergebnis sauber lesbar „BabyBjörn", aber nur bei 3 von 24 gefunden (große, frontale Wippe). Robuster wäre ein gelernter Merkmalsabgleich (etwa DINOv2, ohnehin für Schritt 6 geplant; Lizenz vorher prüfen).
-- Galerie: https://claude.ai/artifact/RCkpbjaqGBRarN1MXb1Ytr. Wartet auf ihr Urteil.
+- Galerie: https://claude.ai/artifact/RCkpbjaqGBRarN1MXb1Ytr. 
+- **Urteil der Auftraggeberin: reicht alle nicht.** Teddy oft zerstört oder zerstückelt, Logo nicht leserlich, Wippe wirkt komisch, vor allem die Größe im Verhältnis zum Kind. Damit gilt ihre Vorgabe: zügig größere Instanz testen (g6e in Frankfurt, Qwen-Image-Edit-2511). Revision am 7.12. an der Quelle geprüft: weiter `6f3ccc0b…`, Apache 2.0, kein Gating.
+- **Neuer Wunsch:** Das Upload-Gate soll Fotos mit Gesichtern annehmen, wenn die Personen KI-generiert sind. Vorschlag an sie: nur Bilder aus der eigenen Pipeline (Pixel-Hash in der Audit-Kette und eigene C2PA-Signatur; `AllowListUploadGate` gibt es schon), fremde KI-Bilder nur mit gültiger C2PA-Angabe „KI-generiert" plus menschlicher Prüfung; KI-Erkenner und bloße Erklärung reichen nicht. Wartet auf ihre Entscheidung.
 
 ## 0a. Neuer Rechner seit 3.12.2026: AWS (zuerst lesen)
 
