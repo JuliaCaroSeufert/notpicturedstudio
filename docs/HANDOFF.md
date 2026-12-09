@@ -8,6 +8,13 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 
 **Branch:** `claude/hopeful-clarke-eyxge1`.
 
+## 0d. Große GPU in London seit 9.12.2026 (zuerst lesen)
+
+- Für den Vergleich mit Qwen-Image-Edit-2511 in bf16 gibt es eine zweite Instanz `nps-gpu-gross`: **g7e.2xlarge in eu-west-2 (London)**, NVIDIA RTX PRO 6000 (Blackwell) mit **96 GB**, 8 vCPUs, 64 GB RAM, 300 GiB, Deep-Learning-Base-AMI Ubuntu 24.04, Benutzer `ubuntu`. In Frankfurt war g6e trotz Kontingent nicht startbar; Azure (A100) wurde parallel beantragt.
+- Frisch aufgesetzt: Umgebung wie in Abschnitt 4, Punkt 1 einrichten. Der cuDNN-Stolperstein aus 0b gilt vermutlich auch hier; `unset LD_LIBRARY_PATH` steht in `~/.bashrc`, wenn die Einrichtung nach `docs/GPU_EINRICHTUNG.md` erfolgte. Blackwell braucht ein torch mit CUDA 12.8 oder neuer (cu130 passt).
+- Aufgabe: `scripts/experiment_qwen.py` ohne Quantisierung, Vergleich mit FLUX.2 klein 4B an der Babywippe (siehe 0c). Die Irland-Instanz (A10G) bleibt für FLUX-Arbeiten.
+- London ist UK, nicht EU (Angemessenheitsbeschluss); für den Test ohne Kundendaten unkritisch, aber in die Anwaltsliste aufgenommen.
+
 ## 0b. Umzug nach Irland am 7.12.2026 (zuerst lesen, ersetzt die Rechnerangaben in 0a)
 
 - In Stockholm gab es tagelang keine freie GPU („Insufficient capacity" auch für g6.4xlarge, g6e). Neue Instanz `nps-gpu` in **eu-west-1 (Irland)**, Typ **g5.2xlarge**: eine **NVIDIA A10G mit 24 GB**, 8 vCPUs, 32 GB RAM, Image „Deep Learning Base OSS Nvidia Driver GPU AMI (Ubuntu 24.04) 20260717" (Treiber vorinstalliert), Benutzer `ubuntu`, 200 GiB Speicher, Schlüssel `nps-key-irland`. GPU-Kontingent in Irland: 8 vCPUs (also genau eine solche Instanz).

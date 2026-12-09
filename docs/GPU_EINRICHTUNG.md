@@ -9,6 +9,69 @@
 - **Hinweis Irland-Image:** Das Image setzt `LD_LIBRARY_PATH` auf ein eigenes cuDNN, das mit dem aus torch kollidiert. Deshalb steht `unset LD_LIBRARY_PATH` am Ende von `~/.bashrc` (eingetragen am 7.12.2026). Bei einer neuen Instanz wieder eintragen.
 - **Beenden:** In der Session committen und pushen lassen; dann in der Konsole „Instance-Status" → „Instance stoppen". Gestoppt kostet nur noch der Speicher (einige Euro im Monat), nicht die GPU. **Nicht „Instance beenden" (Terminate) wählen**, das löscht die Instanz samt Daten.
 
+## London: große GPU für Qwen (seit 9.12.2026)
+
+Instanz `nps-gpu-gross`, Typ **g7e.2xlarge** in **eu-west-2 (London)**: eine NVIDIA RTX PRO 6000 mit 96 GB, 8 vCPUs, 64 GB RAM, 300 GiB Speicher, Image „Deep Learning Base OSS Nvidia Driver GPU AMI (Ubuntu 24.04)", Benutzer `ubuntu`, Schlüssel `nps-key-london.pem`. Die kleinere Instanz in Irland (g5.2xlarge) bleibt für Arbeiten mit FLUX bestehen; beide nur bei Bedarf laufen lassen.
+
+- Instanzliste: `https://eu-west-2.console.aws.amazon.com/ec2/home?region=eu-west-2#Instances:`
+
+**Einmalig einrichten**
+
+1. In der Instanzliste warten, bis „2/2 Prüfungen bestanden" dasteht; die öffentliche IPv4-Adresse abschreiben.
+2. PowerShell, Dateirechte der Schlüsseldatei setzen (einzeln):
+
+```powershell
+icacls "$env:USERPROFILE\Downloads\nps-key-london.pem" /inheritance:r
+```
+
+```powershell
+icacls "$env:USERPROFILE\Downloads\nps-key-london.pem" /grant:r "$($env:USERNAME):(R)"
+```
+
+3. Verbinden:
+
+```powershell
+ssh -i "$env:USERPROFILE\Downloads\nps-key-london.pem" ubuntu@IP-ADRESSE
+```
+
+4. Auf der Instanz (einzeln):
+
+```bash
+nvidia-smi
+```
+
+```bash
+sudo apt-get update && sudo apt-get install -y git gh python3-venv tmux
+```
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && echo 'unset LD_LIBRARY_PATH' >> ~/.bashrc && source ~/.bashrc
+```
+
+```bash
+gh auth login
+```
+
+```bash
+gh repo clone JuliaCaroSeufert/notpicturedstudio && cd notpicturedstudio && git checkout claude/hopeful-clarke-eyxge1
+```
+
+```bash
+tmux new -s nps
+```
+
+```bash
+claude remote-control
+```
+
+5. Strg+B, dann D. In der App eine neue Sitzung mit dem neuen Eintrag (Bildschirm-Symbol, interner Name `ip-…` der London-Instanz) beginnen.
+
+**Im Alltag** wie in Irland: Instanzliste London → starten → neue IP → verbinden → `tmux new -s nps` → `cd ~/notpicturedstudio && git pull` → `claude remote-control`. Zum Schluss committen und pushen lassen, dann „Instance stoppen" (nicht „beenden").
+
 ## Geplant: Umzug nach Frankfurt (g6e, 48 GB)
 
 - Kontingent: https://eu-central-1.console.aws.amazon.com/servicequotas/home/services/ec2/quotas/L-DB2E81BA?region=eu-central-1 („Running On-Demand G and VT instances", auf 8 erhöhen)
