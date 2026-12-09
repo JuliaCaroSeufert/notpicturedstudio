@@ -12,7 +12,11 @@ The real product stays the anchor; the model only adds child, light and shadow:
 Prompt file: one block per motif, separated by "---"; each block is
 "ROOM PROMPT\n|CENTER_X FOOT_Y HEIGHT\n|EDIT PROMPT".
 
+Images where Qwen moved or redrew the product are rejected (no final file).
+
 Usage: experiment_montage.py OUT PRODUCT_IMAGE N_SEEDS PROMPT_FILE [STEPS] [CFG]
+       experiment_montage.py --restore-only OUT PRODUCT_IMAGE N_SEEDS PROMPT_FILE
+       (redoes step 4 from the saved montage and Qwen images)
 PRODUCT_IMAGE: PNG with alpha, or a cut-out on a white background.
 """
 import sys
@@ -31,10 +35,15 @@ from nps.intake.upload import RtDetrPersonDetector  # noqa: E402
 REPO = "Qwen/Qwen-Image-Edit-2511"
 REVISION = "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9"
 SIZE = 1024
+TINT = 0.06  # largest colour tint taken over from the drawn image
+MAX_SHIFT = 30  # px; a product moved further was not kept in place
+MAX_DIFF = 7  # mean edge difference after alignment (good: 3-5, moved product: 9); above it the product was moved or redrawn
 
-out, product_path, n, prompt_file = sys.argv[1:5]
-steps = int(sys.argv[5]) if len(sys.argv) > 5 else 40
-cfg = float(sys.argv[6]) if len(sys.argv) > 6 else 4.0
+RESTORE_ONLY = "--restore-only" in sys.argv
+args = [x for x in sys.argv[1:] if x != "--restore-only"]
+out, product_path, n, prompt_file = args[:4]
+steps = int(args[4]) if len(args) > 4 else 40
+cfg = float(args[5]) if len(args) > 5 else 4.0
 
 
 def cutout(path):
@@ -81,6 +90,31 @@ def align(montage, gen, a):
     return warp, True
 
 
+def edge_diff(montage, gen, a, warp):
+    """Mean difference of edge maps inside the product after alignment."""
+    e = lambda x: cv2.Sobel(cv2.cvtColor(x.astype(np.uint8), cv2.COLOR_RGB2GRAY), cv2.CV_32F, 1, 1, ksize=3)  # noqa: E731
+    em = cv2.warpAffine(np.abs(e(montage)), warp, (SIZE, SIZE), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    aw = cv2.warpAffine(a, warp, (SIZE, SIZE), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP) > 0.5
+    return float(np.abs(em - np.abs(e(gen)))[aw].mean())
+
+
+def finish(montage, gen_img, prod_rgb, a, detector, base):
+    """Align, check, restore; returns a status line. Rejected images get no final file."""
+    gen = np.asarray(gen_img.convert("RGB")).astype(np.float32)
+    warp, ok = align(montage, gen, a)
+    shift = float(np.hypot(warp[0, 2], warp[1, 2]))
+    if not ok or shift > MAX_SHIFT or abs(warp[0, 0] - 1) > 0.05:
+        warp = np.eye(2, 3, dtype=np.float32)
+    ed = edge_diff(montage, gen, a, warp)
+    if ed > MAX_DIFF:
+        return f"REJECTED product moved or redrawn (edge diff {ed:.1f}, shift {shift:.1f})"
+    pr = cv2.warpAffine(prod_rgb, warp, (SIZE, SIZE), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    aw = cv2.warpAffine(a, warp, (SIZE, SIZE), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    res, share, mdiff = restore(pr, aw, gen, detector, gen_img)
+    Image.fromarray(res.astype(np.uint8)).save(f"{base}_3final.png")
+    return f"ok shift {shift:.1f} edge diff {ed:.1f} covered {share:.3f} colour diff {mdiff:.1f}"
+
+
 def restore(prod_rgb, a, gen, detector, gen_img):
     """Original pixels × Qwen's large-scale light; covered parts stay drawn."""
     g = gen.astype(np.float32)
@@ -89,7 +123,11 @@ def restore(prod_rgb, a, gen, detector, gen_img):
     blur = lambda x: cv2.GaussianBlur(x, (0, 0), S)  # noqa: E731
     den = blur(inside)[..., None] + 1e-3
     light = (blur(g * inside[..., None]) / den + 1) / (blur(prod_rgb * inside[..., None]) / den + 1)
-    relit = np.clip(prod_rgb * np.clip(light, 0.35, 2.5), 0, 255)
+    # Brightness from the drawn image, colour only as a slight tint: a model
+    # that repaints the product in another colour must not pass that colour on.
+    lum = np.clip(light.mean(axis=2, keepdims=True), 0.35, 2.5)
+    light = lum * np.clip(light / light.mean(axis=2, keepdims=True), 1 - TINT, 1 + TINT)
+    relit = np.clip(prod_rgb * light, 0, 255)
     lab = lambda x: cv2.cvtColor(x.astype(np.uint8), cv2.COLOR_RGB2LAB).astype(np.float32)  # noqa: E731
     diff = cv2.GaussianBlur(np.linalg.norm(lab(relit) - lab(g), axis=-1), (0, 0), 3)
     person = np.zeros(a.shape, bool)
@@ -112,6 +150,16 @@ for b in blocks:
 prod = cutout(product_path)
 prod.save(f"{out}/cutout.png")
 
+if RESTORE_ONLY:
+    detector = RtDetrPersonDetector()
+    for p, (_, (cx, foot, height), _) in enumerate(motifs):
+        prod_rgb, a = place(prod, cx, foot, height)
+        for i in range(int(n)):
+            base = f"{out}/m_p{p}_{i}"
+            montage = np.asarray(Image.open(f"{base}_1montage.png").convert("RGB")).astype(np.float32)
+            print(p, i, finish(montage, Image.open(f"{base}_2qwen.png"), prod_rgb, a, detector, base), flush=True)
+    sys.exit(0)
+
 torch.backends.cuda.matmul.allow_tf32 = False
 t = time.time()
 flux = DiffusersBackend()
@@ -133,12 +181,5 @@ for p, (room_prompt, (cx, foot, height), edit) in enumerate(motifs):
                        true_cfg_scale=cfg, num_inference_steps=steps, height=SIZE, width=SIZE,
                        generator=torch.Generator("cuda").manual_seed(seed)).images[0]
         gen_img.save(f"{out}/m_p{p}_{i}_2qwen.png")
-        gen = np.asarray(gen_img.convert("RGB")).astype(np.float32)
-        warp, ok = align(montage, gen, a)
-        pr = cv2.warpAffine(prod_rgb, warp, (SIZE, SIZE), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
-        aw = cv2.warpAffine(a, warp, (SIZE, SIZE), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
-        res, share, mdiff = restore(pr, aw, gen, detector, gen_img)
-        Image.fromarray(res.astype(np.uint8)).save(f"{out}/m_p{p}_{i}_3final.png")
-        shift = (round(float(warp[0, 2]), 1), round(float(warp[1, 2]), 1), round(float(warp[0, 0]), 3))
-        print(p, i, round(time.time() - t, 1), "align", ok, shift, "covered", round(share, 3),
-              "drawn-vs-original", round(mdiff, 1), flush=True)
+        status = finish(montage, gen_img, prod_rgb, a, detector, f"{out}/m_p{p}_{i}")
+        print(p, i, round(time.time() - t, 1), status, flush=True)
