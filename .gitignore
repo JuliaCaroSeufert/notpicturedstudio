@@ -11,3 +11,4 @@ models/
 # Produktfotos von Herstellern: nur auf dem GPU-Rechner, nicht im Repository
 examples/test-wippe/*.png
 examples/test-wippe/*.avif
+examples/test-wippe/*.jpg

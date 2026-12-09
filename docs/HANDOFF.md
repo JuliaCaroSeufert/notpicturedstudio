@@ -14,6 +14,9 @@ Dieses Dokument überträgt den Stand in eine neue Session, die direkt auf dem G
 - Frisch aufgesetzt: Umgebung wie in Abschnitt 4, Punkt 1 einrichten. Der cuDNN-Stolperstein aus 0b gilt vermutlich auch hier; `unset LD_LIBRARY_PATH` steht in `~/.bashrc`, wenn die Einrichtung nach `docs/GPU_EINRICHTUNG.md` erfolgte. Blackwell braucht ein torch mit CUDA 12.8 oder neuer (cu130 passt).
 - Aufgabe: `scripts/experiment_qwen.py` ohne Quantisierung, Vergleich mit FLUX.2 klein 4B an der Babywippe (siehe 0c). Die Irland-Instanz (A10G) bleibt für FLUX-Arbeiten.
 - London ist UK, nicht EU (Angemessenheitsbeschluss); für den Test ohne Kundendaten unkritisch, aber in die Anwaltsliste aufgenommen.
+- **Eingerichtet am 9.12.2026:** Treiber 595.91.07 / CUDA 13.2, Python 3.14.4, torch 2.14.1+cu130 (findet die RTX PRO 6000), diffusers 0.43.0, transformers 5.27.0; `LD_LIBRARY_PATH` war schon leer. Erkennungsmodelle bestehen die Prüfsummen, alle 201 Tests laufen durch.
+- Produktfoto: `wippe.png` liegt nur in Irland; hier dient `examples/test-wippe/wippe-galerie.jpg` (aus der Galerie, dieselbe Freistellung auf Weiß, 763 × 1016, JPEG), nicht im Repository.
+- Qwen-Image-Edit-2511 in bf16 (`experiment_qwen.py`, jetzt ohne Quantisierung als Standard; 4 Bit nur mit `NPS_QWEN_NF4=1`): Download 54 GB in 446 s ohne Token, Laden 141 s, 53,8 GiB; 60 s pro Bild (40 Schritte, CFG 4, 1024 × 1024), Spitze 58,0 GiB. Probebild sauber, Wippe glaubwürdig im Raum; Etikett unleserlich, Gestell zur anderen Seite. Vergleichslauf mit `prompts-v2.txt` (3 × 8, Seeds wie bei FLUX) in `out/wippe-qwen-v2`.
 
 ## 0b. Umzug nach Irland am 7.12.2026 (zuerst lesen, ersetzt die Rechnerangaben in 0a)
 
