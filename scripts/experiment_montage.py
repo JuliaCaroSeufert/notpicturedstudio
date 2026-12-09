@@ -10,7 +10,9 @@ The real product stays the anchor; the model only adds child, light and shadow:
    Qwen's pixels stay (as in experiment_restore.py).
 
 Prompt file: one block per motif, separated by "---"; each block is
-"ROOM PROMPT\n|CENTER_X FOOT_Y HEIGHT\n|EDIT PROMPT".
+"ROOM PROMPT\n|CENTER_X FOOT_Y HEIGHT [CHILD_MIN_CM CHILD_MAX_CM]\n|EDIT PROMPT".
+With a child range, an image whose child (measured with the product as
+yardstick, see child_cm) is outside it is rejected.
 
 Images where Qwen moved or redrew the product are rejected (no final file).
 
@@ -36,6 +38,10 @@ REPO = "Qwen/Qwen-Image-Edit-2511"
 REVISION = "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9"
 SIZE = 1024
 TINT = 0.06  # largest colour tint taken over from the drawn image
+EXPOSURE = (0.85, 1.05)  # overall brightness change of the product allowed; light and shade pattern kept
+PRODUCT_CM = 55  # real height of the product (bouncer, assumption until the maker's figure is confirmed)
+CAMERA_CM = 70  # camera height asked for in the room prompt
+SHADE = (0.65, 1.35)  # range of the light and shade pattern relative to the product's mean
 MAX_SHIFT = 30  # px; a product moved further was not kept in place
 MAX_DIFF = 7  # mean edge difference after alignment (good: 3-5, moved product: 9); above it the product was moved or redrawn
 
@@ -98,8 +104,32 @@ def edge_diff(montage, gen, a, warp):
     return float(np.abs(em - np.abs(e(gen)))[aw].mean())
 
 
-def finish(montage, gen_img, prod_rgb, a, detector, base):
-    """Align, check, restore; returns a status line. Rejected images get no final file."""
+def child_cm(boxes, foot, height):
+    """Real height in cm of the largest person, from the product as yardstick.
+
+    On a flat floor the image size of an object shrinks towards the horizon.
+    The horizon lies CAMERA_CM above the floor; with the product (PRODUCT_CM
+    high, HEIGHT px, standing on FOOT) it sits at foot - height * CAMERA_CM /
+    PRODUCT_CM. A person whose box ends at y1 is then scaled by
+    (foot - horizon) / (y1 - horizon) relative to the product. The bottom of
+    the box is the front of the crossed legs, so a sitting child comes out a
+    little smaller than it is.
+    """
+    if not boxes:
+        return None
+    x0, y0, x1, y1 = max(boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+    horizon = foot - height * CAMERA_CM / PRODUCT_CM
+    if y1 <= horizon + 10:
+        return None
+    return PRODUCT_CM * (y1 - y0) / height * (foot - horizon) / (y1 - horizon)
+
+
+def finish(montage, gen_img, prod_rgb, a, detector, base, geo):
+    """Align, check, restore; returns a status line.
+
+    A product moved or redrawn gives no final file; a child of the wrong size
+    gives a final file marked _x so the rejection can be seen.
+    """
     gen = np.asarray(gen_img.convert("RGB")).astype(np.float32)
     warp, ok = align(montage, gen, a)
     shift = float(np.hypot(warp[0, 2], warp[1, 2]))
@@ -110,12 +140,20 @@ def finish(montage, gen_img, prod_rgb, a, detector, base):
         return f"REJECTED product moved or redrawn (edge diff {ed:.1f}, shift {shift:.1f})"
     pr = cv2.warpAffine(prod_rgb, warp, (SIZE, SIZE), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
     aw = cv2.warpAffine(a, warp, (SIZE, SIZE), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
-    res, share, mdiff = restore(pr, aw, gen, detector, gen_img)
+    boxes = detector.persons(gen_img)
+    res, share, mdiff = restore(pr, aw, gen, boxes)
+    line = f"shift {shift:.1f} edge diff {ed:.1f} covered {share:.3f} colour diff {mdiff:.1f}"
+    if len(geo) == 5:
+        cm = child_cm(boxes, geo[1], geo[2])
+        line += f" child {cm:.0f} cm" if cm else " child not found"
+        if cm is None or not geo[3] <= cm <= geo[4]:
+            Image.fromarray(res.astype(np.uint8)).save(f"{base}_3final_x.png")
+            return "REJECTED child size " + line
     Image.fromarray(res.astype(np.uint8)).save(f"{base}_3final.png")
-    return f"ok shift {shift:.1f} edge diff {ed:.1f} covered {share:.3f} colour diff {mdiff:.1f}"
+    return "ok " + line
 
 
-def restore(prod_rgb, a, gen, detector, gen_img):
+def restore(prod_rgb, a, gen, boxes):
     """Original pixels × Qwen's large-scale light; covered parts stay drawn."""
     g = gen.astype(np.float32)
     S = 18
@@ -126,13 +164,17 @@ def restore(prod_rgb, a, gen, detector, gen_img):
     # Brightness from the drawn image, colour only as a slight tint: a model
     # that repaints the product in another colour must not pass that colour on.
     lum = np.clip(light.mean(axis=2, keepdims=True), 0.35, 2.5)
+    # The model may darken the whole product (it did, to about 60 %); keep its
+    # light and shade pattern but hold the overall exposure near the original.
+    mean = float(lum[..., 0][inside > 0].mean())
+    lum = np.clip(lum / mean, *SHADE) * float(np.clip(mean, *EXPOSURE))
     light = lum * np.clip(light / light.mean(axis=2, keepdims=True), 1 - TINT, 1 + TINT)
     relit = np.clip(prod_rgb * light, 0, 255)
     lab = lambda x: cv2.cvtColor(x.astype(np.uint8), cv2.COLOR_RGB2LAB).astype(np.float32)  # noqa: E731
     diff = cv2.GaussianBlur(np.linalg.norm(lab(relit) - lab(g), axis=-1), (0, 0), 3)
     person = np.zeros(a.shape, bool)
-    for box in detector.persons(gen_img):
-        x0, y0, x1, y1 = (int(v) for v in (box.x0, box.y0, box.x1, box.y1)) if hasattr(box, "x0") else map(int, box)
+    for box in boxes:
+        x0, y0, x1, y1 = map(int, box)
         person[max(y0, 0) : y1, max(x0, 0) : x1] = True
     occl = ((diff > 30) & person).astype(np.uint8)
     occl = cv2.morphologyEx(occl, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
@@ -152,12 +194,12 @@ prod.save(f"{out}/cutout.png")
 
 if RESTORE_ONLY:
     detector = RtDetrPersonDetector()
-    for p, (_, (cx, foot, height), _) in enumerate(motifs):
-        prod_rgb, a = place(prod, cx, foot, height)
+    for p, (_, geo, _) in enumerate(motifs):
+        prod_rgb, a = place(prod, *geo[:3])
         for i in range(int(n)):
             base = f"{out}/m_p{p}_{i}"
             montage = np.asarray(Image.open(f"{base}_1montage.png").convert("RGB")).astype(np.float32)
-            print(p, i, finish(montage, Image.open(f"{base}_2qwen.png"), prod_rgb, a, detector, base), flush=True)
+            print(p, i, finish(montage, Image.open(f"{base}_2qwen.png"), prod_rgb, a, detector, base, geo), flush=True)
     sys.exit(0)
 
 torch.backends.cuda.matmul.allow_tf32 = False
@@ -168,8 +210,8 @@ qwen = QwenImageEditPlusPipeline.from_pretrained(REPO, revision=REVISION, dtype=
 detector = RtDetrPersonDetector()
 print(f"loaded in {time.time() - t:.0f} s", flush=True)
 
-for p, (room_prompt, (cx, foot, height), edit) in enumerate(motifs):
-    prod_rgb, a = place(prod, cx, foot, height)
+for p, (room_prompt, geo, edit) in enumerate(motifs):
+    prod_rgb, a = place(prod, *geo[:3])
     for i in range(int(n)):
         seed = 1000 + i
         t = time.time()
@@ -181,5 +223,5 @@ for p, (room_prompt, (cx, foot, height), edit) in enumerate(motifs):
                        true_cfg_scale=cfg, num_inference_steps=steps, height=SIZE, width=SIZE,
                        generator=torch.Generator("cuda").manual_seed(seed)).images[0]
         gen_img.save(f"{out}/m_p{p}_{i}_2qwen.png")
-        status = finish(montage, gen_img, prod_rgb, a, detector, f"{out}/m_p{p}_{i}")
+        status = finish(montage, gen_img, prod_rgb, a, detector, f"{out}/m_p{p}_{i}", geo)
         print(p, i, round(time.time() - t, 1), status, flush=True)
